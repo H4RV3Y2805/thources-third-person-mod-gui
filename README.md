@@ -4,6 +4,8 @@ An in-game settings window for **[thource's Third Person mod](https://github.com
 typing `tp` console commands, you get a window with sliders, buttons and value boxes, and
 your camera settings are remembered between logins.
 
+![The Third person camera window in game](docs/screenshot.png)
+
 > This is an unofficial add-on. It is not made by or affiliated with thource. It needs
 > thource's Third Person mod installed and does not change that mod in any way.
 
