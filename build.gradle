@@ -1,0 +1,104 @@
+// Thource's Third Person Mod GUI - Gradle build.
+//
+//   gradlew build        compile and package build/distributions/<mod>-<version>.zip
+//   gradlew installMod   copy the mod straight into your game's mods folder
+//
+// The mod compiles against jars from your own Wurm Unlimited install (they are proprietary
+// and cannot be downloaded), so Gradle needs to know where your WurmLauncher folder is.
+// Set it ONE of these ways (first found wins):
+//   1. command line:      gradlew build -PwurmDir="C:/.../Wurm Unlimited/WurmLauncher"
+//   2. environment var:   WURM_DIR=C:/.../Wurm Unlimited/WurmLauncher
+//   3. local.properties:  wurmDir=C:/.../Wurm Unlimited/WurmLauncher   (file is git-ignored)
+// The folder must have been started once with Ago's client modlauncher, which creates
+// client-patched.jar.
+
+plugins {
+    id 'java'
+}
+
+def modId = 'thources-third-person-mod-gui'
+
+def localProps = new Properties()
+def localPropsFile = file('local.properties')
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+def wurmDirPath = findProperty('wurmDir') ?: System.getenv('WURM_DIR') ?: localProps.getProperty('wurmDir')
+def wurmDir = wurmDirPath ? file(wurmDirPath) : null
+def wurmJars = ['client-patched.jar', 'common.jar', 'modlauncher.jar', 'javassist.jar']
+
+// Wurm Unlimited runs on Java 8, so build Java 8 bytecode whatever JDK runs Gradle.
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    if (JavaVersion.current().isJava9Compatible()) {
+        options.release = 8
+    }
+}
+
+dependencies {
+    // Provided by the game at runtime; never bundled into the mod.
+    if (wurmDir != null) {
+        compileOnly files(wurmJars.collect { new File(wurmDir, it) })
+    }
+}
+
+tasks.named('compileJava') {
+    doFirst {
+        if (wurmDir == null) {
+            throw new GradleException("Wurm Unlimited folder not set. Pass -PwurmDir=..., set WURM_DIR, " +
+                    "or add wurmDir=... to local.properties (see the top of build.gradle).")
+        }
+        def missing = wurmJars.findAll { !new File(wurmDir, it).exists() }
+        if (!missing.isEmpty()) {
+            throw new GradleException("Not found in ${wurmDir}: ${missing.join(', ')}. " +
+                    "Point wurmDir at the WurmLauncher folder and run the game once with Ago's client modlauncher.")
+        }
+    }
+}
+
+jar {
+    archiveFileName = "${modId}.jar"
+    manifest {
+        attributes(
+                'Implementation-Title': "Thource's Third Person Mod GUI",
+                'Implementation-Version': project.version
+        )
+    }
+}
+
+// Release zip laid out like the game folder: unzip it into WurmLauncher.
+def dist = tasks.register('dist', Zip) {
+    group = 'distribution'
+    description = 'Builds the release zip.'
+    archiveFileName = "${modId}-${project.version}.zip"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    into('mods') {
+        from 'src/dist/mods'
+    }
+    into("mods/${modId}") {
+        from jar
+        from 'README.md', 'LICENSE'
+    }
+}
+
+tasks.named('assemble') {
+    dependsOn dist
+}
+
+tasks.register('installMod', Copy) {
+    group = 'distribution'
+    description = "Copies the mod into the game's mods folder."
+    doFirst {
+        if (wurmDir == null) throw new GradleException('Wurm Unlimited folder not set (see the top of build.gradle).')
+    }
+    from 'src/dist/mods'
+    from(jar) {
+        into modId
+    }
+    into wurmDir != null ? new File(wurmDir, 'mods') : layout.buildDirectory.dir('unused-install')
+}

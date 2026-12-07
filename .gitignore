@@ -1,0 +1,23 @@
+# Gradle
+.gradle/
+build/
+
+# Machine-specific settings (your Wurm Unlimited path)
+local.properties
+
+# Private developer notes
+DEVELOPMENT.md
+
+# IDEs
+.idea/
+*.iml
+out/
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+
+# OS
+.DS_Store
+Thumbs.db
