@@ -1,6 +1,6 @@
 # Thource's Third Person Mod GUI
 
-An in-game settings window for **thource's Third Person mod** for Wurm Unlimited. Instead of
+An in-game settings window for **[thource's Third Person mod](https://github.com/Thource/thources-third-person-mod)** for Wurm Unlimited. Instead of
 typing `tp` console commands, you get a window with sliders, buttons and value boxes, and
 your camera settings are remembered between logins.
 
@@ -25,7 +25,7 @@ your camera settings are remembered between logins.
 
 - Wurm Unlimited (client)
 - Ago's client modlauncher
-- thource's Third Person mod (tested with version 1.2.1)
+- thource's Third Person mod (tested with version 1.2.1): [forum post](https://forum.wurmonline.com/index.php?/topic/186142-released-thources-third-person-mod/) · [GitHub](https://github.com/Thource/thources-third-person-mod)
 
 ## Installation
 
@@ -74,7 +74,7 @@ The project imports directly into IntelliJ IDEA or any other Gradle-aware IDE.
 
 ## Credits
 
-- **thource**: the Third Person mod this GUI controls
+- **thource**: the Third Person mod this GUI controls ([forum post](https://forum.wurmonline.com/index.php?/topic/186142-released-thources-third-person-mod/), [GitHub](https://github.com/Thource/thources-third-person-mod))
 - **Ago**: the Wurm Unlimited modlauncher
 
 ## License
